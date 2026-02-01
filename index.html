@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Valentine’s Card</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+      background-color: #ffe6f0;
+      overflow: hidden;
+      flex-direction: column;
+      position: relative;
+    }
+
+    h1 {
+      z-index: 2;
+    }
+
+    img {
+      max-width: 300px;
+      margin-bottom: 20px;
+      transition: transform 0.3s ease;
+      z-index: 2;
+      position: relative;
+    }
+
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      transition: all 0.3s ease, transform 0.3s ease;
+      font-weight: bold;
+      z-index: 2;
+      position: relative;
+    }
+
+    button:hover {
+      transform: scale(1.15);
+      opacity: 0.9;
+    }
+
+    #yesBtn {
+      background-color: #28a745;
+      font-size: 16px;
+    }
+
+    #noBtn {
+      background-color: #dc3545;
+      font-size: 16px;
+    }
+
+    #celebrate {
+      font-size: 48px;
+      color: pink;
+      font-weight: bold;
+      display: none;
+      position: relative;
+      z-index: 2;
+      animation: pop 0.6s ease forwards;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.2); opacity: 0; }
+      60% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    /* Floating hearts background */
+    .heart {
+      position: absolute;
+      font-size: 16px;
+      color: pink;
+      animation: floatUp linear infinite;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity: 0; }
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 id="question">Will you be my Valentine? 💘</h1>
+  <img id="valentineImg" src="https://media.tenor.com/VIChDQ6ejRQAAAAj/jumping-bear-hearts-no-png.gif" alt="Bear Hearts">
+  <div id="buttons">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+  <div id="celebrate"></div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <script>
+    const NO_PHRASES = [
+      "No 💔",
+      "Pretty please? 🥺",
+      "But we'd be so cute together! 💕",
+      "One more chance, pookie?",
+      "Don't break my heart :(",
+      "What about a maybe?",
+      "Please don't do this to me, I'm fragile",
+    ];
+
+    let noClicks = 0;
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const valentineImg = document.getElementById('valentineImg');
+    const buttonsDiv = document.getElementById('buttons');
+    const celebrateDiv = document.getElementById('celebrate');
+    const questionH1 = document.getElementById('question');
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Resize canvas
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Floating hearts background
+    function createHearts(num=20) {
+      for(let i=0; i<num; i++) {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.fontSize = (Math.random()*20+10) + 'px';
+        heart.style.animationDuration = (Math.random()*5 + 4) + 's';
+        heart.textContent = '❤️';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+      }
+    }
+
+    setInterval(() => createHearts(5), 800);
+
+    // Confetti
+    const confettiPieces = [];
+    function createConfetti() {
+      for (let i = 0; i < 150; i++) {
+        confettiPieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          r: Math.random() * 6 + 4,
+          d: Math.random() * 20 + 10,
+          color: `hsl(${Math.random()*360}, 100%, 50%)`,
+          tilt: Math.random() * 10 - 10,
+          tiltAngleIncremental: Math.random() * 0.07 + 0.05,
+          tiltAngle: 0
+        });
+      }
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach((p) => {
+        ctx.beginPath();
+        ctx.lineWidth = p.r / 2;
+        ctx.strokeStyle = p.color;
+        ctx.moveTo(p.x + p.tilt + p.r / 4, p.y);
+        ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 4);
+        ctx.stroke();
+      });
+      updateConfetti();
+      requestAnimationFrame(drawConfetti);
+    }
+
+    function updateConfetti() {
+      confettiPieces.forEach((p) => {
+        p.tiltAngle += p.tiltAngleIncremental;
+        p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+        p.x += Math.sin(p.d);
+        p.tilt = Math.sin(p.tiltAngle) * 15;
+        if (p.y > canvas.height) {
+          p.y = -10;
+          p.x = Math.random() * canvas.width;
+        }
+      });
+    }
+
+    function startConfetti() {
+      createConfetti();
+      drawConfetti();
+      canvas.style.display = 'block';
+      setTimeout(() => { canvas.style.display = 'none'; }, 5000);
+    }
+
+    // Button interactions
+    yesBtn.addEventListener('click', () => {
+      questionH1.style.display = 'none';
+      valentineImg.src = "https://media.tenor.com/f1xnRxTRxLAAAAAj/bears-with-kisses-bg.gif";
+      buttonsDiv.style.display = 'none';
+      celebrateDiv.style.display = 'block';
+      celebrateDiv.textContent = `Yay!!! 💖🎉`;
+      startConfetti();
+    });
+
+    noBtn.addEventListener('click', () => {
+      noClicks++;
+      yesBtn.style.fontSize = `${16 + noClicks * 20}px`;
+      const phraseIndex = Math.min(noClicks - 1, NO_PHRASES.length - 1);
+      noBtn.textContent = NO_PHRASES[phraseIndex];
+    });
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+
+</body>
+</html>
